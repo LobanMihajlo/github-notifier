@@ -5,7 +5,7 @@
   "type": "module",
   "main": "dist/main.js",
   "scripts": {
-    "dev": "node --loader ts-node/esm src/main.ts"
+    "dev": "tsx watch src/main.ts"
   },
   "repository": {
     "type": "git",
@@ -21,15 +21,19 @@
   "dependencies": {
     "@fastify/swagger": "^9.7.0",
     "@fastify/swagger-ui": "^5.2.5",
+    "@prisma/adapter-pg": "^7.7.0",
     "@prisma/client": "^7.7.0",
     "dotenv": "^17.4.1",
-    "fastify": "^5.8.4"
+    "fastify": "^5.8.4",
+    "pg": "^8.20.0"
   },
   "devDependencies": {
     "@types/dotenv": "^6.1.1",
-    "@types/node": "^22.0.0",
+    "@types/node": "^22.19.17",
+    "@types/pg": "^8.20.0",
     "prisma": "^7.7.0",
     "ts-node": "^10.9.2",
+    "tsx": "^4.21.0",
     "typescript": "^5.0.0"
   }
 }

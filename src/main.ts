@@ -2,6 +2,7 @@ import Fastify from 'fastify';
 import fastifySwagger from '@fastify/swagger';
 import fastifySwaggerUI from '@fastify/swagger-ui';
 import 'dotenv/config';
+import { subscriptionRoutes } from './routers/subscriptionRouter.js';
 
 const fastify = Fastify({
     logger: true
@@ -42,6 +43,8 @@ await fastify.register(fastifySwaggerUI, {
   staticCSP: true,
   transformStaticCSP: (header) => header
 });
+
+await fastify.register(subscriptionRoutes, { prefix: '/api' });
 
 fastify.get(
   '/test',
