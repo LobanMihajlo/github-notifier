@@ -1,0 +1,20 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Subscription {
+  id           Int      @id @default(autoincrement())
+  email        String
+  repo         String
+  confirmed    Boolean  @default(false)
+  token        String   @unique
+  last_seen_tag String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([email, repo])
+}
