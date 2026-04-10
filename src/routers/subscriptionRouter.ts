@@ -3,8 +3,15 @@ import { SubscriptionService } from "../services/subscriptionService.js";
 import { 
   SubscribeSchema, 
   ConfirmSchema, 
+  UnsubscribeSchema, 
+  GetSubscriptionsSchema 
 } from "../schemas/subscriptionSchemas.js";
-import type { SubscribeDTO, ConfirmDTO } from "../dtos/subscriptionDTOs.js";
+import type { 
+  SubscribeDTO, 
+  ConfirmDTO, 
+  UnsubscribeDTO, 
+  GetSubscriptionsDTO 
+} from "../dtos/subscriptionDTOs.js";
 
 const ERROR_MAP = {
   NOT_FOUND: { status: 404, message: "Repository not found" },
@@ -13,8 +20,21 @@ const ERROR_MAP = {
   INVALID_TOKEN: { status: 404, message: "Token not found" },
 };
 
+const handleResult = (result: any, reply: any) => {
+  if (result.success) {
+    return reply.status(200).send(result.data);
+  }
+
+  const reason = result.reason as keyof typeof ERROR_MAP;
+
+  const { status, message } = ERROR_MAP[reason] || {
+    status: 500,
+    message: "Internal Error",
+  };
+  return reply.status(status).send({ error: message });
+};
+
 export async function subscriptionRoutes(fastify: FastifyInstance) {
-  
   fastify.post<SubscribeDTO>(
     "/subscribe",
     { schema: SubscribeSchema },
@@ -23,13 +43,8 @@ export async function subscriptionRoutes(fastify: FastifyInstance) {
 
       const result = await SubscriptionService.createSubscription(email, repo);
 
-      if (!result.success) {
-        const error = ERROR_MAP[result.reason as keyof typeof ERROR_MAP] || { status: 500, message: "Internal error" };
-        return reply.status(error.status).send({ error: error.message });
-      }
-
-      return reply.status(200).send();
-    }
+      return handleResult(result, reply);
+    },
   );
 
   fastify.get<ConfirmDTO>(
@@ -40,11 +55,25 @@ export async function subscriptionRoutes(fastify: FastifyInstance) {
 
       const result = await SubscriptionService.confirmSubscription(token);
 
-      if (!result.success) {
-        return reply.status(404).send({ error: "Token not found" });
-      }
+      return handleResult(result, reply);
+    },
+  );
 
-      return reply.status(200).send();
+  fastify.get<UnsubscribeDTO>(
+    "/unsubscribe/:token",
+    { schema: UnsubscribeSchema },
+    async (request, reply) => {
+      const result = await SubscriptionService.unsubscribe(request.params.token);
+      return handleResult(result, reply);
+    }
+  );
+
+  fastify.get<GetSubscriptionsDTO>(
+    "/subscriptions",
+    { schema: GetSubscriptionsSchema },
+    async (request, reply) => {
+      const subscriptions = await SubscriptionService.getSubscriptionsByEmail(request.query.email);
+      return handleResult({ success: true, data: subscriptions }, reply);
     }
   );
 }

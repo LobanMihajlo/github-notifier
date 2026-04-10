@@ -3,6 +3,7 @@ import fastifySwagger from '@fastify/swagger';
 import fastifySwaggerUI from '@fastify/swagger-ui';
 import 'dotenv/config';
 import { subscriptionRoutes } from './routers/subscriptionRouter.js';
+import { ScannerService } from './services/scannerService.js';
 
 const fastify = Fastify({
     logger: true
@@ -46,35 +47,11 @@ await fastify.register(fastifySwaggerUI, {
 
 await fastify.register(subscriptionRoutes, { prefix: '/api' });
 
-fastify.get(
-  '/test',
-  {
-    schema: {
-      description: 'API health check',
-      tags: ['System'],
-      response: {
-        200: {
-          description: 'API is working',
-          type: 'object',
-          properties: {
-            status: { type: 'string' },
-            timestamp: { type: 'string', format: 'date-time' }
-          }
-        }
-      }
-    }
-  },
-  async () => {
-    return { 
-      status: 'working',
-      timestamp: new Date().toISOString()
-    };
-  }
-);
-
 const start = async () => {
   try {
     await fastify.ready();
+
+    ScannerService.init();
     
     const port = Number(process.env.PORT) || 3000;
     await fastify.listen({ port, host: '0.0.0.0' });

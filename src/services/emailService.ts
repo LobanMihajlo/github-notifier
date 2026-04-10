@@ -1,5 +1,5 @@
-import nodemailer from 'nodemailer';
-import 'dotenv/config';
+import nodemailer from "nodemailer";
+import "dotenv/config";
 
 export class EmailService {
   private static transporter = nodemailer.createTransport({
@@ -49,11 +49,52 @@ export class EmailService {
       if (testUrl) {
         console.log(`[Email Service] Preview URL: ${testUrl}`);
       }
-      
+
       return { success: true };
     } catch (error) {
-      console.error('[Email Service Error]:', error);
+      console.error("[Email Service Error]:", error);
       return { success: false, error };
     }
+  }
+
+  static async sendUpdateNotification(
+    email: string,
+    repo: string,
+    newTag: string,
+    token: string,
+  ) {
+    const unsubscribeUrl = `http://localhost:3000/api/unsubscribe/${token}`;
+    const releaseUrl = `https://github.com/${repo}/releases/tag/${newTag}`;
+
+    const mailOptions = {
+      from: '"GitHub Notifier" <noreply@github-notifier.com>',
+      to: email,
+      subject: `New Release: ${repo} ${newTag}`,
+      html: `
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #e1e4e8; border-radius: 6px; padding: 32px;">
+          <h2 style="color: #24292e; margin-top: 0;">New release available!</h2>
+          <p style="color: #586069; font-size: 16px; line-height: 1.5;">
+            Great news! A new version 
+            <strong style="color: #2da44e;">${newTag}</strong> 
+            has just been published for 
+            <strong style="color: #24292e;">${repo}</strong>.
+          </p>
+          <div style="margin: 32px 0;">
+            <a href="${releaseUrl}" 
+               style="background-color: #24292e; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 600; display: inline-block;">
+               View Release Notes
+            </a>
+          </div>
+          <hr style="border: 0; border-top: 1px solid #e1e4e8; margin: 32px 0;" />
+          <p style="font-size: 12px; color: #6a737d; margin-bottom: 0;">
+            You received this notification because you're subscribed to updates for ${repo}. 
+            No longer want these emails? 
+            <a href="${unsubscribeUrl}" style="color: #0366d6; text-decoration: none;">Unsubscribe here</a>.
+          </p>
+        </div>
+      `,
+    };
+
+    await this.transporter.sendMail(mailOptions);
   }
 }

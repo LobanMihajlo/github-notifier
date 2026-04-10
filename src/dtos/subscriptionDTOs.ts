@@ -16,3 +16,9 @@ export interface GetSubscriptionsDTO {
     email: string;
   };
 }
+
+export interface UnsubscribeDTO {
+  Params: {
+    token: string;
+  };
+}

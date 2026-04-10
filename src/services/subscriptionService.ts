@@ -50,9 +50,40 @@ export class SubscriptionService {
       where: { id: subscription.id },
       data: {
         confirmed: true,
-        token: null,
       },
     });
     return { success: true };
+  }
+
+  static async getSubscriptionsByEmail(email: string) {
+    return prisma.subscription.findMany({
+      where: { email },
+      select: {
+        email: true,
+        repo: true,
+        confirmed: true,
+        last_seen_tag: true
+      }
+    });
+  }
+
+  static async unsubscribe(token: string | null) {
+    if (!token) return { success: false, reason: 'INVALID_TOKEN' };
+
+    try {
+      const subscription = await prisma.subscription.findUnique({
+        where: { token }
+      });
+
+      if (!subscription) return { success: false, reason: 'NOT_FOUND' };
+
+      await prisma.subscription.delete({
+        where: { id: subscription.id }
+      });
+
+      return { success: true };
+    } catch (error) {
+      return { success: false, reason: 'NOT_FOUND' };
+    }
   }
 }
