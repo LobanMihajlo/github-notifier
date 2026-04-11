@@ -8,7 +8,9 @@
     "dev": "tsx watch src/main.ts",
     "build": "tsc",
     "start": "node dist/main.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:docker": "docker compose -f docker-compose.test.yaml up --build --abort-on-container-exit --exit-code-from test",
+    "docker:clean": "docker compose down && docker compose -f docker-compose.test.yaml down -v"
   },
   "repository": {
     "type": "git",

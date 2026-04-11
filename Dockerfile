@@ -9,6 +9,9 @@ RUN npx prisma generate
 COPY . .
 RUN npm run build
 
+FROM builder AS tester
+RUN npm test
+
 FROM node:20-slim
 RUN apt-get update && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
