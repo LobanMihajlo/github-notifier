@@ -13,14 +13,21 @@ await fastify.register(fastifySwagger, {
   openapi: {
     openapi: '3.0.0',
     info: {
-      title: 'GitHub Notifier API',
-      description: 'Service for subscribing to email notifications about new GitHub repository releases',
+      title: 'GitHub Release Notification API',
+      description:
+        'GitHub Release Notification API that allows users to subscribe to email notifications about new releases of a chosen GitHub repository.',
       version: '1.0.0'
     },
     servers: [
       {
-        url: 'http://localhost:3000',
+        url: 'http://localhost:3000/api',
         description: 'Local development server'
+      }
+    ],
+    tags: [
+      {
+        name: 'subscription',
+        description: 'Subscription management operations'
       }
     ],
     components: {
