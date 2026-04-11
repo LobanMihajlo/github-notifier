@@ -1,7 +1,7 @@
 import 'dotenv/config';
 
-interface GitHubRelease {
-  tag_name: string;
+interface GitHubTag {
+  name: string;
 }
 
 export class GitHubService {
@@ -24,33 +24,32 @@ export class GitHubService {
   }
 
   static async getRepoData(repo: string) {
+    const repoRegex = /^[a-zA-Z0-9-._]+\/[a-zA-Z0-9-._]+$/;
+    if (!repoRegex.test(repo)) {
+      return { valid: false, reason: 'INVALID_FORMAT' };
+    }
+
     try {
-      const releaseRes = await fetch(`${this.BASE_URL}/repos/${repo}/releases/latest`, {
+      const response = await fetch(`${this.BASE_URL}/repos/${repo}/tags`, {
         headers: this.HEADERS
       });
 
-      this.logRateLimit(releaseRes.headers);
+      this.logRateLimit(response.headers);
 
-      if (releaseRes.ok) {
-        const data = (await releaseRes.json()) as GitHubRelease;
-        return { valid: true, exists: true, lastTag: data.tag_name };
+      if (response.ok) {
+        const tags = (await response.json()) as GitHubTag[];
+        const lastTag = tags[0]?.name ?? null;
+
+        return { valid: true, lastTag };
       }
 
-      if (releaseRes.status === 404) {
-        const repoRes = await fetch(`${this.BASE_URL}/repos/${repo}`, {
-          headers: this.HEADERS
-        });
-        
-        if (repoRes.ok) {
-          return { valid: true, exists: true, lastTag: null };
-        }
-        
-        if (repoRes.status === 404) {
-          return { valid: false, exists: false, reason: 'NOT_FOUND' };
-        }
+      if (response.status === 404) {
+        return { valid: false, reason: 'NOT_FOUND' };
       }
 
-      if (releaseRes.status === 429) return { valid: false, reason: 'RATE_LIMIT' };
+      if (response.status === 403 || response.status === 429) {
+        return { valid: false, reason: 'RATE_LIMIT' };
+      }
       
       return { valid: false, reason: 'GITHUB_ERROR' };
     } catch (error) {

@@ -64,7 +64,7 @@ export class EmailService {
     token: string,
   ) {
     const unsubscribeUrl = `http://localhost:3000/api/unsubscribe/${token}`;
-    const releaseUrl = `https://github.com/${repo}/releases/tag/${newTag}`;
+    const releaseUrl = `https://github.com/${repo}/tree/${newTag}`;
 
     const mailOptions = {
       from: '"GitHub Notifier" <noreply@github-notifier.com>',
@@ -95,6 +95,13 @@ export class EmailService {
       `,
     };
 
-    await this.transporter.sendMail(mailOptions);
+    try {
+      await this.transporter.sendMail(mailOptions);
+      console.log(`[Email Service] Update notification sent to ${email} for ${repo}`);
+      return { success: true };
+    } catch (error) {
+      console.error(`[Email Service Error] Failed to send update to ${email}:`, error);
+      return { success: false, error };
+    }
   }
 }
