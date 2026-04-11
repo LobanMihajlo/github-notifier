@@ -38,7 +38,10 @@ await fastify.register(fastifySwagger, {
           in: 'header'
         }
       }
-    }
+    },
+    security: [
+      { apiKey: [] }
+    ]
   }
 });
 
@@ -52,10 +55,36 @@ await fastify.register(fastifySwaggerUI, {
   transformStaticCSP: (header) => header
 });
 
+fastify.addHook('onRequest', async (request, reply) => {
+  const path = request.url;
+  const isDocsRoute =
+    path === '/docs' ||
+    path === '/docs/' ||
+    path.startsWith('/docs/');
+  const isPublicTokenRoute =
+    path.startsWith('/api/confirm/') ||
+    path.startsWith('/api/unsubscribe/');
+
+  if (isDocsRoute || isPublicTokenRoute) {
+    return;
+  }
+
+  const incoming = request.headers['x-api-key'];
+  const providedKey = Array.isArray(incoming) ? incoming[0] : incoming;
+
+  if (!providedKey || providedKey !== process.env.API_KEY) {
+    return reply.status(401).send({ error: 'Unauthorized' });
+  }
+});
+
 await fastify.register(subscriptionRoutes, { prefix: '/api' });
 
 const start = async () => {
   try {
+    if (!process.env.API_KEY) {
+      throw new Error('API_KEY is not configured');
+    }
+
     await fastify.ready();
 
     ScannerService.init();
