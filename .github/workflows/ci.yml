@@ -2,9 +2,9 @@ name: Verify Code
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
   verify:
@@ -32,8 +32,8 @@ jobs:
       - name: Run Tests
         run: npm test
         env:
-          GITHUB_TOKEN: "ci-test-token"
-          API_KEY: "ci-test-key"
+          GITHUB_TOKEN: 'ci-test-token'
+          API_KEY: 'ci-test-key'
 
       - name: Build Check
         run: npm run build

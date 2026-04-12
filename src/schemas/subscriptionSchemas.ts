@@ -8,19 +8,19 @@ export const SubscribeSchema = {
     type: 'object',
     required: ['email', 'repo'],
     properties: {
-      email: { 
-        type: 'string', 
-        format: 'email', 
+      email: {
+        type: 'string',
+        format: 'email',
         description: 'Email address to subscribe',
-        examples: ['developer@example.com'] 
+        examples: ['developer@example.com'],
       },
-      repo: { 
-        type: 'string', 
+      repo: {
+        type: 'string',
         pattern: '^[a-zA-Z0-9-._]+/[a-zA-Z0-9-._]+$',
         description: 'GitHub repository in owner/repo format (e.g., golang/go)',
-        examples: ['fastify/fastify']
-      }
-    }
+        examples: ['fastify/fastify'],
+      },
+    },
   },
   response: {
     200: {
@@ -32,72 +32,73 @@ export const SubscribeSchema = {
         repo: { type: 'string' },
         token: { type: 'string' },
         confirmed: { type: 'boolean' },
-        last_seen_tag: { type: ['string', 'null'] }
-      }
+        last_seen_tag: { type: ['string', 'null'] },
+      },
     },
     400: {
       type: 'object',
       description: 'Invalid input (e.g., invalid email/body)',
       properties: {
-        error: { type: 'string', example: 'Bad Request' }
-      }
+        error: { type: 'string', example: 'Bad Request' },
+      },
     },
     404: {
       type: 'object',
       description: 'Repository not found on GitHub',
       properties: {
-        error: { type: 'string', example: 'Repository not found' }
-      }
+        error: { type: 'string', example: 'Repository not found' },
+      },
     },
     409: {
       type: 'object',
       description: 'Email already subscribed to this repository',
       properties: {
-        error: { type: 'string', example: 'Email already subscribed' }
-      }
-    }
-  }
+        error: { type: 'string', example: 'Email already subscribed' },
+      },
+    },
+  },
 };
 
 export const ConfirmSchema = {
   tags: ['subscription'],
   summary: 'Confirm email subscription',
-  description: 'Confirms a subscription using the token sent in the confirmation email.',
+  description:
+    'Confirms a subscription using the token sent in the confirmation email.',
   operationId: 'confirmSubscription',
   params: {
     type: 'object',
     required: ['token'],
     properties: {
-      token: { 
-        type: 'string', 
+      token: {
+        type: 'string',
         description: 'Confirmation token',
-        examples: ['575225d7-be47-4acd-9f68-fc143461b02d'] 
-      }
-    }
+        examples: ['575225d7-be47-4acd-9f68-fc143461b02d'],
+      },
+    },
   },
   response: {
     200: {
       type: 'object',
       description: 'Subscription confirmed successfully',
       properties: {
-        success: { type: 'boolean', example: true }
-      }
+        success: { type: 'boolean', example: true },
+      },
     },
     400: {
       type: 'object',
       description: 'Invalid token format',
       properties: {
-        error: { type: 'string', example: 'Bad Request' }
-      }
+        error: { type: 'string', example: 'Bad Request' },
+      },
     },
     404: {
       type: 'object',
       description: 'Token not found',
       properties: {
-        error: { type: 'string', example: 'Token not found' }
-      }
-    }
-  }
+        error: { type: 'string', example: 'Token not found' },
+      },
+    },
+  },
 };
 
 export const UnsubscribeSchema = {
@@ -110,36 +111,36 @@ export const UnsubscribeSchema = {
     type: 'object',
     required: ['token'],
     properties: {
-      token: { 
-        type: 'string', 
+      token: {
+        type: 'string',
         description: 'Unsubscribe token',
-        examples: ['575225d7-be47-4acd-9f68-fc143461b02d'] 
-      }
-    }
+        examples: ['575225d7-be47-4acd-9f68-fc143461b02d'],
+      },
+    },
   },
   response: {
     200: {
       type: 'object',
       description: 'Unsubscribed successfully',
       properties: {
-        success: { type: 'boolean', example: true }
-      }
+        success: { type: 'boolean', example: true },
+      },
     },
     400: {
       type: 'object',
       description: 'Invalid token format',
       properties: {
-        error: { type: 'string', example: 'Bad Request' }
-      }
+        error: { type: 'string', example: 'Bad Request' },
+      },
     },
     404: {
       type: 'object',
       description: 'Token not found',
       properties: {
-        error: { type: 'string', example: 'Token not found' }
-      }
-    }
-  }
+        error: { type: 'string', example: 'Token not found' },
+      },
+    },
+  },
 };
 
 export const GetSubscriptionsSchema = {
@@ -151,13 +152,13 @@ export const GetSubscriptionsSchema = {
     type: 'object',
     required: ['email'],
     properties: {
-      email: { 
-        type: 'string', 
-        format: 'email', 
+      email: {
+        type: 'string',
+        format: 'email',
         description: 'Email address to look up subscriptions for',
-        examples: ['developer@example.com'] 
-      }
-    }
+        examples: ['developer@example.com'],
+      },
+    },
   },
   response: {
     200: {
@@ -168,29 +169,29 @@ export const GetSubscriptionsSchema = {
         properties: {
           email: {
             type: 'string',
-            description: 'Email address'
+            description: 'Email address',
           },
           repo: {
             type: 'string',
-            description: 'GitHub repository in owner/repo format'
+            description: 'GitHub repository in owner/repo format',
           },
           confirmed: {
             type: 'boolean',
-            description: 'Whether the subscription is confirmed'
+            description: 'Whether the subscription is confirmed',
           },
           last_seen_tag: {
             type: ['string', 'null'],
-            description: 'Last seen release tag for this repository'
-          }
-        }
-      }
+            description: 'Last seen release tag for this repository',
+          },
+        },
+      },
     },
     400: {
       type: 'object',
       description: 'Invalid email',
       properties: {
-        error: { type: 'string', example: 'Bad Request' }
-      }
-    }
-  }
+        error: { type: 'string', example: 'Bad Request' },
+      },
+    },
+  },
 };

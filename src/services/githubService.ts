@@ -7,9 +7,9 @@ interface GitHubTag {
 export class GitHubService {
   private static readonly BASE_URL = 'https://api.github.com';
   private static readonly HEADERS = {
-    'Accept': 'application/vnd.github+json',
+    Accept: 'application/vnd.github+json',
     'User-Agent': 'github-notifier-app',
-    'Authorization': `Bearer ${process.env.GITHUB_TOKEN}`
+    Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
   };
 
   private static logRateLimit(headers: Headers) {
@@ -19,7 +19,9 @@ export class GitHubService {
 
     if (reset) {
       const resetDate = new Date(Number(reset) * 1000).toLocaleTimeString();
-      console.log(`[GitHub API] Limit: ${remaining}/${limit} | Resets at: ${resetDate}`);
+      console.log(
+        `[GitHub API] Limit: ${remaining}/${limit} | Resets at: ${resetDate}`,
+      );
     }
   }
 
@@ -31,7 +33,7 @@ export class GitHubService {
 
     try {
       const response = await fetch(`${this.BASE_URL}/repos/${repo}/tags`, {
-        headers: this.HEADERS
+        headers: this.HEADERS,
       });
 
       this.logRateLimit(response.headers);
@@ -50,7 +52,7 @@ export class GitHubService {
       if (response.status === 403 || response.status === 429) {
         return { valid: false, reason: 'RATE_LIMIT' };
       }
-      
+
       return { valid: false, reason: 'GITHUB_ERROR' };
     } catch (error) {
       return { valid: false, reason: 'NETWORK_ERROR' };

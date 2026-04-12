@@ -6,7 +6,7 @@ import { subscriptionRoutes } from './routers/subscriptionRouter.js';
 import { ScannerService } from './services/scannerService.js';
 
 const fastify = Fastify({
-    logger: true
+  logger: true,
 });
 
 await fastify.register(fastifySwagger, {
@@ -16,54 +16,49 @@ await fastify.register(fastifySwagger, {
       title: 'GitHub Release Notification API',
       description:
         'GitHub Release Notification API that allows users to subscribe to email notifications about new releases of a chosen GitHub repository.',
-      version: '1.0.0'
+      version: '1.0.0',
     },
     servers: [
       {
         url: 'http://localhost:3000/api',
-        description: 'Local development server'
-      }
+        description: 'Local development server',
+      },
     ],
     tags: [
       {
         name: 'subscription',
-        description: 'Subscription management operations'
-      }
+        description: 'Subscription management operations',
+      },
     ],
     components: {
       securitySchemes: {
         apiKey: {
           type: 'apiKey',
           name: 'X-API-KEY',
-          in: 'header'
-        }
-      }
+          in: 'header',
+        },
+      },
     },
-    security: [
-      { apiKey: [] }
-    ]
-  }
+    security: [{ apiKey: [] }],
+  },
 });
 
 await fastify.register(fastifySwaggerUI, {
   routePrefix: '/docs',
   uiConfig: {
     docExpansion: 'list',
-    deepLinking: false
+    deepLinking: false,
   },
   staticCSP: true,
-  transformStaticCSP: (header) => header
+  transformStaticCSP: (header) => header,
 });
 
 fastify.addHook('onRequest', async (request, reply) => {
   const path = request.url;
   const isDocsRoute =
-    path === '/docs' ||
-    path === '/docs/' ||
-    path.startsWith('/docs/');
+    path === '/docs' || path === '/docs/' || path.startsWith('/docs/');
   const isPublicTokenRoute =
-    path.startsWith('/api/confirm/') ||
-    path.startsWith('/api/unsubscribe/');
+    path.startsWith('/api/confirm/') || path.startsWith('/api/unsubscribe/');
 
   if (isDocsRoute || isPublicTokenRoute) {
     return;
@@ -88,10 +83,10 @@ const start = async () => {
     await fastify.ready();
 
     ScannerService.init();
-    
+
     const port = Number(process.env.PORT) || 3000;
     await fastify.listen({ port, host: '0.0.0.0' });
-    
+
     console.log(`
     API: http://localhost:${port}
     Swagger: http://localhost:${port}/docs

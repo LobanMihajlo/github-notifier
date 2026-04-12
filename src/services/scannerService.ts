@@ -1,18 +1,18 @@
-import cron from "node-cron";
-import { prisma } from "../lib/prisma.js";
-import { GitHubService } from "./githubService.js";
-import { EmailService } from "./emailService.js";
+import cron from 'node-cron';
+import { prisma } from '../lib/prisma.js';
+import { GitHubService } from './githubService.js';
+import { EmailService } from './emailService.js';
 
-const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class ScannerService {
   static init() {
-    cron.schedule("* * * * *", async () => {
-      console.log("[Scanner]: Starting release check...");
+    cron.schedule('* * * * *', async () => {
+      console.log('[Scanner]: Starting release check...');
       await this.checkUpdates();
     });
 
-    console.log("[Scanner]: Initialized successfully");
+    console.log('[Scanner]: Initialized successfully');
   }
 
   private static async checkUpdates() {
@@ -60,7 +60,7 @@ export class ScannerService {
         }
       }
     } catch (error) {
-      console.error("[Scanner Error]:", error);
+      console.error('[Scanner Error]:', error);
     }
   }
 }

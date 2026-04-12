@@ -1,23 +1,23 @@
-import type { FastifyInstance } from "fastify";
-import { SubscriptionService } from "../services/subscriptionService.js";
-import { 
-  SubscribeSchema, 
-  ConfirmSchema, 
-  UnsubscribeSchema, 
-  GetSubscriptionsSchema 
-} from "../schemas/subscriptionSchemas.js";
-import type { 
-  SubscribeDTO, 
-  ConfirmDTO, 
-  UnsubscribeDTO, 
-  GetSubscriptionsDTO 
-} from "../dtos/subscriptionDTOs.js";
+import type { FastifyInstance } from 'fastify';
+import { SubscriptionService } from '../services/subscriptionService.js';
+import {
+  SubscribeSchema,
+  ConfirmSchema,
+  UnsubscribeSchema,
+  GetSubscriptionsSchema,
+} from '../schemas/subscriptionSchemas.js';
+import type {
+  SubscribeDTO,
+  ConfirmDTO,
+  UnsubscribeDTO,
+  GetSubscriptionsDTO,
+} from '../dtos/subscriptionDTOs.js';
 
 const ERROR_MAP = {
-  NOT_FOUND: { status: 404, message: "Repository not found" },
-  RATE_LIMIT: { status: 429, message: "GitHub rate limit exceeded" },
-  ALREADY_SUBSCRIBED: { status: 409, message: "Email already subscribed" },
-  INVALID_TOKEN: { status: 404, message: "Token not found" },
+  NOT_FOUND: { status: 404, message: 'Repository not found' },
+  RATE_LIMIT: { status: 429, message: 'GitHub rate limit exceeded' },
+  ALREADY_SUBSCRIBED: { status: 409, message: 'Email already subscribed' },
+  INVALID_TOKEN: { status: 404, message: 'Token not found' },
 };
 
 const handleResult = (result: any, reply: any) => {
@@ -29,14 +29,14 @@ const handleResult = (result: any, reply: any) => {
 
   const { status, message } = ERROR_MAP[reason] || {
     status: 500,
-    message: "Internal Error",
+    message: 'Internal Error',
   };
   return reply.status(status).send({ error: message });
 };
 
 export async function subscriptionRoutes(fastify: FastifyInstance) {
   fastify.post<SubscribeDTO>(
-    "/subscribe",
+    '/subscribe',
     { schema: SubscribeSchema },
     async (request, reply) => {
       const { email, repo } = request.body;
@@ -48,7 +48,7 @@ export async function subscriptionRoutes(fastify: FastifyInstance) {
   );
 
   fastify.get<ConfirmDTO>(
-    "/confirm/:token",
+    '/confirm/:token',
     { schema: ConfirmSchema },
     async (request, reply) => {
       const { token } = request.params;
@@ -60,20 +60,24 @@ export async function subscriptionRoutes(fastify: FastifyInstance) {
   );
 
   fastify.get<UnsubscribeDTO>(
-    "/unsubscribe/:token",
+    '/unsubscribe/:token',
     { schema: UnsubscribeSchema },
     async (request, reply) => {
-      const result = await SubscriptionService.unsubscribe(request.params.token);
+      const result = await SubscriptionService.unsubscribe(
+        request.params.token,
+      );
       return handleResult(result, reply);
-    }
+    },
   );
 
   fastify.get<GetSubscriptionsDTO>(
-    "/subscriptions",
+    '/subscriptions',
     { schema: GetSubscriptionsSchema },
     async (request, reply) => {
-      const subscriptions = await SubscriptionService.getSubscriptionsByEmail(request.query.email);
+      const subscriptions = await SubscriptionService.getSubscriptionsByEmail(
+        request.query.email,
+      );
       return handleResult({ success: true, data: subscriptions }, reply);
-    }
+    },
   );
 }

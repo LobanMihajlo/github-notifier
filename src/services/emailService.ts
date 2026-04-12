@@ -1,5 +1,5 @@
-import nodemailer from "nodemailer";
-import "dotenv/config";
+import nodemailer from 'nodemailer';
+import 'dotenv/config';
 
 export class EmailService {
   private static transporter = nodemailer.createTransport({
@@ -52,7 +52,7 @@ export class EmailService {
 
       return { success: true };
     } catch (error) {
-      console.error("[Email Service Error]:", error);
+      console.error('[Email Service Error]:', error);
       return { success: false, error };
     }
   }
@@ -97,10 +97,15 @@ export class EmailService {
 
     try {
       await this.transporter.sendMail(mailOptions);
-      console.log(`[Email Service] Update notification sent to ${email} for ${repo}`);
+      console.log(
+        `[Email Service] Update notification sent to ${email} for ${repo}`,
+      );
       return { success: true };
     } catch (error) {
-      console.error(`[Email Service Error] Failed to send update to ${email}:`, error);
+      console.error(
+        `[Email Service Error] Failed to send update to ${email}:`,
+        error,
+      );
       return { success: false, error };
     }
   }

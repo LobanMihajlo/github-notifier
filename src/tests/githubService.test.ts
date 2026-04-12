@@ -7,30 +7,26 @@ describe('GitHubService', () => {
   });
 
   describe('getRepoData', () => {
-    
     it('should return valid: true and the latest tag for a valid repository', async () => {
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
         headers: new Headers({
           'x-ratelimit-remaining': '4999',
-          'x-ratelimit-reset': '1672531200'
+          'x-ratelimit-reset': '1672531200',
         }),
-        json: async () => [
-          { name: 'v2.1.0' },
-          { name: 'v2.0.0' }
-        ]
+        json: async () => [{ name: 'v2.1.0' }, { name: 'v2.0.0' }],
       });
 
       const result = await GitHubService.getRepoData('fastify/fastify');
 
       expect(result).toEqual({
         valid: true,
-        lastTag: 'v2.1.0'
+        lastTag: 'v2.1.0',
       });
-      
+
       expect(global.fetch).toHaveBeenCalledWith(
         expect.stringContaining('/repos/fastify/fastify/tags'),
-        expect.any(Object)
+        expect.any(Object),
       );
     });
 
@@ -38,7 +34,7 @@ describe('GitHubService', () => {
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
         headers: new Headers({ 'x-ratelimit-remaining': '4999' }),
-        json: async () => []
+        json: async () => [],
       });
 
       const result = await GitHubService.getRepoData('user/new-repo');
@@ -59,7 +55,7 @@ describe('GitHubService', () => {
       global.fetch = vi.fn().mockResolvedValue({
         ok: false,
         status: 404,
-        headers: new Headers({ 'x-ratelimit-remaining': '4999' })
+        headers: new Headers({ 'x-ratelimit-remaining': '4999' }),
       });
 
       const result = await GitHubService.getRepoData('nonexistent/repo');
@@ -72,7 +68,7 @@ describe('GitHubService', () => {
       global.fetch = vi.fn().mockResolvedValue({
         ok: false,
         status: 429,
-        headers: new Headers({})
+        headers: new Headers({}),
       });
 
       const result = await GitHubService.getRepoData('any/repo');
@@ -85,7 +81,7 @@ describe('GitHubService', () => {
       global.fetch = vi.fn().mockResolvedValue({
         ok: false,
         status: 403,
-        headers: new Headers({})
+        headers: new Headers({}),
       });
 
       const result = await GitHubService.getRepoData('any/repo');
@@ -98,7 +94,7 @@ describe('GitHubService', () => {
       global.fetch = vi.fn().mockResolvedValue({
         ok: false,
         status: 500,
-        headers: new Headers({})
+        headers: new Headers({}),
       });
 
       const result = await GitHubService.getRepoData('any/repo');
