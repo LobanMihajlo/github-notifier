@@ -56,6 +56,13 @@ export const SubscribeSchema = {
         error: { type: 'string', example: 'Email already subscribed' },
       },
     },
+    401: {
+      type: 'object',
+      description: 'Unauthorized',
+      properties: {
+        error: { type: 'string', example: 'Unauthorized' },
+      },
+    },
   },
 };
 
@@ -191,6 +198,13 @@ export const GetSubscriptionsSchema = {
       description: 'Invalid email',
       properties: {
         error: { type: 'string', example: 'Bad Request' },
+      },
+    },
+    401: {
+      type: 'object',
+      description: 'Unauthorized',
+      properties: {
+        error: { type: 'string', example: 'Unauthorized' },
       },
     },
   },
