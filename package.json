@@ -9,6 +9,8 @@
     "build": "tsc",
     "start": "node dist/main.js",
     "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test:docker": "docker compose -f docker-compose.test.yaml up --build --abort-on-container-exit --exit-code-from test",
     "docker:clean": "docker compose down && docker compose -f docker-compose.test.yaml down -v"
   },
@@ -41,6 +43,7 @@
     "@types/nodemailer": "^8.0.0",
     "@types/pg": "^8.20.0",
     "@vitest/coverage-v8": "^4.1.4",
+    "prettier": "^3.8.2",
     "prisma": "^7.7.0",
     "ts-node": "^10.9.2",
     "tsx": "^4.21.0",
